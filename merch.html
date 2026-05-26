@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tóxica | Merch Drops</title>
+  <style>
+    :root {
+      --bg: oklch(6% 0 0); --surface: oklch(12% 0 0); --fg: oklch(98% 0 0);
+      --muted: oklch(72% 0 0); --border: oklch(28% 0 0); --accent: oklch(82% 0.24 142);
+      --danger: oklch(68% 0.22 28);
+      --font-display: Impact, Haettenschweiler, 'Arial Black', sans-serif;
+      --font-body: 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at 14% 18%, oklch(82% 0.24 142 / .12), transparent 22rem), var(--bg); color: var(--fg); font-family: var(--font-body); }
+    a { color: inherit; text-decoration: none; }
+    button, select { font: inherit; color: inherit; }
+    .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 18px max(16px, calc((100vw - 1180px) / 2)); border-bottom: 1px solid var(--border); background: oklch(6% 0 0 / .9); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(12px); }
+    .nav img { width: 170px; display: block; }
+    .navlinks { display: flex; gap: 20px; font: 700 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
+    .navlinks a:hover { color: var(--accent); }
+    .hero { padding: 86px 0 42px; border-bottom: 1px solid var(--border); }
+    .kicker, .mono { font: 700 12px/1.35 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+    .kicker, .price, .cart-total { color: var(--accent); }
+    h1 { margin: 12px 0 18px; font: 900 clamp(58px, 11vw, 132px)/.9 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+    .lead { max-width: 720px; color: var(--muted); font-size: clamp(22px, 3vw, 34px); line-height: 1.12; text-transform: uppercase; margin: 0; text-wrap: pretty; }
+    .shop { display: grid; grid-template-columns: 1fr 340px; gap: 18px; padding: 30px 0 70px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .filter { border: 1px solid var(--border); background: transparent; padding: 11px 14px; cursor: pointer; font: 800 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; }
+    .filter.is-active { border-color: var(--accent); color: black; background: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .item, .cart { border: 1px solid var(--border); background: color-mix(in oklch, var(--surface), black 10%); padding: 16px; }
+    .art { aspect-ratio: 1.05; border: 1px solid var(--fg); display: grid; place-items: center; background: repeating-linear-gradient(135deg, oklch(18% 0 0) 0 10px, oklch(8% 0 0) 10px 20px); margin-bottom: 16px; overflow: hidden; }
+    .art img { width: 100%; height: 100%; object-fit: cover; }
+    .art img.logo { width: 60%; height: auto; object-fit: contain; filter: drop-shadow(0 20px 18px rgb(0 0 0 / .7)); }
+    h2 { margin: 0; font: 900 clamp(34px, 5vw, 46px)/.96 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+    .item p { margin: 10px 0 16px; color: var(--muted); font-size: 20px; line-height: 1.12; text-transform: uppercase; }
+    .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    select { width: 104px; background: black; border: 1px solid var(--border); padding: 11px; }
+    .btn { border: 1px solid var(--fg); background: var(--fg); color: black; padding: 13px 15px; font: 800 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; cursor: pointer; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .cart { position: sticky; top: 82px; align-self: start; }
+    .cart h2 { font-size: clamp(42px, 5vw, 54px); }
+    .cart-lines { display: grid; gap: 10px; margin: 18px 0; min-height: 160px; }
+    .line { display: grid; grid-template-columns: 1fr auto; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .empty { color: var(--muted); font-size: 22px; text-transform: uppercase; }
+    .cart-total { display: flex; justify-content: space-between; font: 900 28px/.95 var(--font-display); text-transform: uppercase; margin-bottom: 16px; }
+    .notice { color: var(--muted); font-size: 18px; line-height: 1.12; text-transform: uppercase; }
+    .stock { color: var(--accent); }
+    .stock.low { color: var(--danger); }
+    @media (max-width: 880px) {
+      .nav { flex-direction: column; align-items: flex-start; }
+      .navlinks { flex-wrap: wrap; }
+      .shop, .grid { grid-template-columns: 1fr; }
+      .cart { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a href="landing.html"><img src="mpji1d8y-Toxica-Full-Logo-Black.png" alt="Tóxica" /></a>
+    <nav class="navlinks" aria-label="Principal">
+      <a href="merch.html">Merch</a>
+      <a href="contact.html">Contact</a>
+      <a href="sitemap.html">Sitemap</a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero">
+      <div class="kicker">Limited drop / inventory from admin</div>
+      <h1>Merch drop</h1>
+      <p class="lead">Uniform pieces for booth nights, dancefloor clips and label crews. Stock and pricing update from the private dashboard.</p>
+    </section>
+    <section class="wrap shop">
+      <div>
+        <div class="filters" id="filters" aria-label="Product filters"></div>
+        <div class="grid" id="productGrid"></div>
+      </div>
+      <aside class="cart" aria-live="polite">
+        <p class="mono">Cart</p>
+        <h2>Bag signal</h2>
+        <div class="cart-lines" id="cartLines"><p class="empty">No items yet.</p></div>
+        <div class="cart-total"><span>Total</span><span id="cartTotal">$0</span></div>
+        <button class="btn" id="checkout" type="button">Start checkout</button>
+        <p class="notice" id="cartNotice">Choose a size and add a drop to build the order.</p>
+      </aside>
+    </section>
+  </main>
+  <script>
+    const MERCH_KEY = 'toxica:merch';
+    const defaultProducts = [
+      { id: 'hoodie', type: 'wear', name: 'Mask hoodie', desc: 'Heavy black hoodie with front mask mark.', price: 68, stock: 24, sizes: ['S','M','L','XL'], image: '' },
+      { id: 'tee', type: 'wear', name: 'White label tee', desc: 'Oversized tee with distressed Tóxica wordmark.', price: 34, stock: 46, sizes: ['S','M','L','XL'], image: '' },
+      { id: 'cap', type: 'accessory', name: 'After cap', desc: 'Low cap with small gas-mask hit.', price: 28, stock: 18, sizes: ['OS'], image: '' },
+      { id: 'poster', type: 'print', name: 'Club poster', desc: 'Two-color print for release night walls.', price: 22, stock: 60, sizes: ['A2'], image: 'mpk2itoy-image.png' }
+    ];
+    const grid = document.getElementById('productGrid');
+    const filterBar = document.getElementById('filters');
+    const cartLines = document.getElementById('cartLines');
+    const cartTotal = document.getElementById('cartTotal');
+    const cartNotice = document.getElementById('cartNotice');
+    const cart = [];
+    let activeFilter = 'all';
+    let products = readProducts();
+
+    function readProducts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(MERCH_KEY) || '[]');
+        return Array.isArray(saved) && saved.length ? saved : defaultProducts;
+      } catch (_) {
+        return defaultProducts;
+      }
+    }
+    function money(value) {
+      return `$${Number(value || 0).toFixed(0)}`;
+    }
+    function renderFilters() {
+      const types = ['all', ...Array.from(new Set(products.map(product => product.type || 'other')))];
+      if (!types.includes(activeFilter)) activeFilter = 'all';
+      filterBar.innerHTML = types.map(type => `<button class="filter ${type === activeFilter ? 'is-active' : ''}" data-filter="${type}" type="button">${type}</button>`).join('');
+    }
+    function productImage(product) {
+      const src = product.image || 'mpji1d93-Toxica-Logo-2.png';
+      const logoClass = product.image ? '' : ' class="logo"';
+      return `<img${logoClass} src="${src}" alt="${product.name}" />`;
+    }
+    function renderProducts() {
+      const visible = products.filter(product => activeFilter === 'all' || product.type === activeFilter);
+      grid.innerHTML = visible.length ? visible.map(product => {
+        const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : ['OS'];
+        const stock = Number(product.stock || 0);
+        return `
+          <article class="item">
+            <div class="art">${productImage(product)}</div>
+            <p class="mono price">${money(product.price)} / ${product.type || 'drop'}</p>
+            <h2>${product.name}</h2>
+            <p>${product.desc || 'Tóxica merch item.'}</p>
+            <p class="mono stock ${stock <= 5 ? 'low' : ''}">${stock > 0 ? `${stock} units left` : 'Sold out'}</p>
+            <div class="row">
+              <select aria-label="Size for ${product.name}">${sizes.map(size => `<option>${size}</option>`).join('')}</select>
+              <button class="btn" data-id="${product.id}" type="button" ${stock <= 0 ? 'disabled' : ''}>Add</button>
+            </div>
+          </article>
+        `;
+      }).join('') : '<p class="empty">No merch in this category.</p>';
+    }
+    function renderCart() {
+      if (!cart.length) {
+        cartLines.innerHTML = '<p class="empty">No items yet.</p>';
+        cartTotal.textContent = '$0';
+        return;
+      }
+      cartLines.innerHTML = cart.map(item => `<div class="line"><span>${item.name}<br><small>${item.size}</small></span><b>${money(item.price)}</b></div>`).join('');
+      cartTotal.textContent = money(cart.reduce((sum, item) => sum + Number(item.price || 0), 0));
+    }
+    function refreshProducts() {
+      products = readProducts();
+      renderFilters();
+      renderProducts();
+    }
+    filterBar.addEventListener('click', event => {
+      const btn = event.target.closest('.filter');
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      renderFilters();
+      renderProducts();
+    });
+    grid.addEventListener('click', event => {
+      const btn = event.target.closest('[data-id]');
+      if (!btn) return;
+      const product = products.find(p => p.id === btn.dataset.id);
+      if (!product || Number(product.stock || 0) <= 0) return;
+      const size = btn.closest('.item').querySelector('select').value;
+      cart.push({ ...product, size });
+      cartNotice.textContent = `${product.name} added in ${size}.`;
+      renderCart();
+    });
+    document.getElementById('checkout').addEventListener('click', () => {
+      cartNotice.textContent = cart.length ? 'Checkout details ready for customer handoff.' : 'Add at least one item before checkout.';
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === MERCH_KEY) refreshProducts();
+    });
+    refreshProducts();
+  </script>
+</body>
+</html>

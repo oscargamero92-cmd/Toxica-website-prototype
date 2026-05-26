@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tóxica | Admin</title>
+  <style>
+    :root {
+      --bg: oklch(6% 0 0);
+      --surface: oklch(12% 0 0);
+      --panel: oklch(15% 0 0);
+      --fg: oklch(98% 0 0);
+      --muted: oklch(72% 0 0);
+      --border: oklch(28% 0 0);
+      --accent: oklch(82% 0.24 142);
+      --danger: oklch(68% 0.22 28);
+      --warn: oklch(82% 0.16 82);
+      --font-display: Impact, Haettenschweiler, 'Arial Black', sans-serif;
+      --font-body: 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background:
+        linear-gradient(90deg, rgb(255 255 255 / .035) 1px, transparent 1px) 0 0 / 76px 76px,
+        radial-gradient(circle at 84% 10%, oklch(82% 0.24 142 / .12), transparent 24rem),
+        var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1360px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 52px; }
+    .login-screen { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+    .login-card, .panel, .metric {
+      border: 1px solid var(--border);
+      background: color-mix(in oklch, var(--surface), black 8%);
+    }
+    .login-card { width: min(430px, 100%); padding: 22px; }
+    .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand img { width: 180px; display: block; }
+    .mono, label, .tab, .btn, .status { font: 800 12px/1.35 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0; text-wrap: balance; }
+    h1 { font-size: clamp(52px, 8vw, 96px); line-height: .9; }
+    h2 { font-size: clamp(34px, 4vw, 54px); line-height: .94; }
+    h3 { font-size: 30px; line-height: .98; }
+    p { margin: 0; }
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 8px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: black;
+      padding: 12px;
+      color: var(--fg);
+      outline: none;
+      font-size: 18px;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    textarea { min-height: 108px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px oklch(82% 0.24 142 / .18); }
+    .btn {
+      border: 1px solid var(--fg);
+      background: var(--fg);
+      color: black;
+      padding: 13px 15px;
+      width: fit-content;
+    }
+    .btn.secondary { background: transparent; color: var(--fg); }
+    .btn.danger { border-color: var(--danger); background: transparent; color: var(--danger); }
+    .status { min-height: 18px; color: var(--muted); }
+    .status.good { color: var(--accent); }
+    .status.bad { color: var(--danger); }
+    .admin { display: none; }
+    body.is-auth .login-screen { display: none; }
+    body.is-auth .admin { display: block; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
+    .topbar img { width: 170px; display: block; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0; }
+    .tab { border: 1px solid var(--border); background: transparent; color: var(--fg); padding: 12px 14px; }
+    .tab.is-active { background: var(--accent); border-color: var(--accent); color: black; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
+    .metric { padding: 16px; min-height: 112px; display: grid; align-content: space-between; }
+    .metric b { font: 900 42px/.9 var(--font-display); color: var(--accent); }
+    .view { display: none; }
+    .view.is-active { display: grid; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+    .panel { padding: 16px; }
+    .panel-head { display: flex; align-items: start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+    .fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .wide { grid-column: 1 / -1; }
+    .list { display: grid; gap: 10px; }
+    .row-card {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 84px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .media {
+      width: 84px;
+      aspect-ratio: 1;
+      border: 1px solid var(--border);
+      background: black;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .media img { width: 100%; height: 100%; object-fit: cover; }
+    .media img.logo { width: 72%; height: auto; object-fit: contain; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .chip { display: inline-flex; align-items: center; width: fit-content; border: 1px solid var(--border); padding: 6px 8px; color: var(--muted); font: 800 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; }
+    .chip.live { color: black; background: var(--accent); border-color: var(--accent); }
+    .preview {
+      border: 1px solid var(--border);
+      background: black;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .preview video, .preview img { width: 100%; height: 100%; object-fit: cover; }
+    .preview img.logo { width: 220px; height: auto; object-fit: contain; }
+    .small-note { color: var(--muted); font-size: 18px; line-height: 1.14; text-transform: uppercase; }
+    @media (max-width: 980px) {
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .fields { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+      .row-card { grid-template-columns: 72px 1fr; }
+      .actions { grid-column: 1 / -1; justify-content: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .metrics { grid-template-columns: 1fr; }
+      h1 { font-size: 52px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-screen">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="brand">
+        <img src="mpji1d8y-Toxica-Full-Logo-Black.png" alt="Tóxica" />
+        <span class="mono accent">Private</span>
+      </div>
+      <h1 id="loginTitle">Admin</h1>
+      <p class="small-note" style="margin: 10px 0 18px;">Acceso interno para merch y videos.</p>
+      <form id="loginForm" novalidate>
+        <label>Usuario<input id="loginUser" autocomplete="username" required /></label>
+        <label>Contraseña<input id="loginPass" type="password" autocomplete="current-password" required /></label>
+        <button class="btn" type="submit">Entrar</button>
+        <p class="status" id="loginStatus">Usuario: admin / contraseña: admin</p>
+      </form>
+    </section>
+  </main>
+
+  <main class="admin">
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <img src="mpji1d8y-Toxica-Full-Logo-Black.png" alt="Tóxica" />
+          <p class="mono muted" style="margin-top: 10px;">Admin dashboard</p>
+        </div>
+        <button class="btn secondary" id="logout" type="button">Cerrar sesión</button>
+      </header>
+
+      <section class="metrics" aria-label="Dashboard summary">
+        <article class="metric"><span class="mono muted">Merch items</span><b id="metricProducts">0</b></article>
+        <article class="metric"><span class="mono muted">Total stock</span><b id="metricStock">0</b></article>
+        <article class="metric"><span class="mono muted">Videos</span><b id="metricVideos">0</b></article>
+        <article class="metric"><span class="mono muted">Main video</span><b id="metricMain">0</b></article>
+      </section>
+
+      <nav class="tabs" aria-label="Admin sections">
+        <button class="tab is-active" data-view="merchView" type="button">Merch</button>
+        <button class="tab" data-view="videoView" type="button">Videos</button>
+      </nav>
+
+      <section class="view is-active" id="merchView">
+        <div class="grid-2">
+          <form class="panel" id="merchForm" novalidate>
+            <div class="panel-head">
+              <div>
+                <p class="mono accent">Merch editor</p>
+                <h2 id="merchFormTitle">Add item</h2>
+              </div>
+              <button class="btn secondary" id="resetMerch" type="button">Nuevo</button>
+            </div>
+            <input type="hidden" id="merchId" />
+            <div class="fields">
+              <label>Nombre<input id="merchName" required placeholder="Mask hoodie" /></label>
+              <label>Tipo<input id="merchType" required placeholder="wear, vinyl, accessory..." /></label>
+              <label>Precio USD<input id="merchPrice" type="number" min="0" step="1" required placeholder="68" /></label>
+              <label>Cantidad<input id="merchStock" type="number" min="0" step="1" required placeholder="24" /></label>
+              <label class="wide">Tallas / variantes<input id="merchSizes" placeholder="S, M, L, XL or OS" /></label>
+              <label class="wide">Descripción<textarea id="merchDesc" required placeholder="Material, fit, print, release notes..."></textarea></label>
+              <label class="wide">Propiedades<textarea id="merchProps" placeholder="material: heavyweight cotton&#10;color: black&#10;fit: oversized"></textarea></label>
+              <label>Foto URL<input id="merchImageUrl" placeholder="assets/drop.jpg or https://..." /></label>
+              <label>Subir foto<input id="merchImageFile" type="file" accept="image/*" /></label>
+            </div>
+            <button class="btn" type="submit">Guardar merch</button>
+            <p class="status" id="merchStatus">Los cambios se reflejan en merch.html.</p>
+          </form>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="mono accent">Inventory</p>
+                <h2>Current drops</h2>
+              </div>
+              <button class="btn danger" id="restoreMerch" type="button">Reset</button>
+            </div>
+            <div class="list" id="merchList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="videoView">
+        <div class="grid-2">
+          <form class="panel" id="videoForm" novalidate>
+            <div class="panel-head">
+              <div>
+                <p class="mono accent">Video editor</p>
+                <h2 id="videoFormTitle">Add video</h2>
+              </div>
+              <button class="btn secondary" id="resetVideo" type="button">Nuevo</button>
+            </div>
+            <input type="hidden" id="videoId" />
+            <div class="fields">
+              <label>Título<input id="videoTitle" required placeholder="Main floor cut" /></label>
+              <label>Ubicación<select id="videoPlacement"><option value="carousel">Carrusel</option><option value="main">Principal</option></select></label>
+              <label class="wide">Descripción<textarea id="videoDesc" placeholder="Short note shown under the video."></textarea></label>
+              <label>Video URL<input id="videoUrl" placeholder="video.mp4 or https://..." /></label>
+              <label>Subir video<input id="videoFile" type="file" accept="video/*" /></label>
+              <label>Thumbnail URL<input id="videoThumbUrl" placeholder="poster.jpg or https://..." /></label>
+              <label>Subir thumbnail<input id="videoThumbFile" type="file" accept="image/*" /></label>
+            </div>
+            <div class="preview" id="videoPreview"><img class="logo" src="mpji1d93-Toxica-Logo-2.png" alt="" /></div>
+            <button class="btn" type="submit">Guardar video</button>
+            <p class="status" id="videoStatus">La landing usa el video principal y el carrusel desde aquí.</p>
+          </form>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="mono accent">Visual channel</p>
+                <h2>Videos</h2>
+              </div>
+              <button class="btn danger" id="restoreVideos" type="button">Reset</button>
+            </div>
+            <p class="small-note" style="margin-bottom: 14px;">Si marcas un video como principal, los demás quedan en carrusel.</p>
+            <div class="list" id="videoList"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const MERCH_KEY = 'toxica:merch';
+    const VIDEO_KEY = 'toxica:videos';
+    const AUTH_KEY = 'toxica:admin-auth';
+
+    const defaultMerch = [
+      { id: 'hoodie', type: 'wear', name: 'Mask hoodie', desc: 'Heavy black hoodie with front mask mark.', price: 68, stock: 24, sizes: ['S','M','L','XL'], image: '', props: { material: 'heavy cotton', color: 'black' } },
+      { id: 'tee', type: 'wear', name: 'White label tee', desc: 'Oversized tee with distressed Tóxica wordmark.', price: 34, stock: 46, sizes: ['S','M','L','XL'], image: '', props: { fit: 'oversized', color: 'white' } },
+      { id: 'cap', type: 'accessory', name: 'After cap', desc: 'Low cap with small gas-mask hit.', price: 28, stock: 18, sizes: ['OS'], image: '', props: { closure: 'strapback' } },
+      { id: 'poster', type: 'print', name: 'Club poster', desc: 'Two-color print for release night walls.', price: 22, stock: 60, sizes: ['A2'], image: 'mpk2itoy-image.png', props: { paper: 'matte', ink: 'two-color' } }
+    ];
+    const defaultVideos = [
+      { id: 'main-floor', title: 'Main floor cut', placement: 'main', description: 'Hero visual for current club cycle.', src: '', thumbnail: 'mpk2ig2b-image.png' },
+      { id: 'web-system', title: 'Tóxica floor signal', placement: 'carousel', description: 'Motion card for the current visual cycle.', src: '', thumbnail: 'mpk2itoy-image.png' },
+      { id: 'mask-loop', title: 'Mask loop', placement: 'carousel', description: 'Short screen loop for socials and event screens.', src: '', thumbnail: 'mpji1d93-Toxica-Logo-2.png' }
+    ];
+    let merch = loadArray(MERCH_KEY, defaultMerch);
+    let videos = loadArray(VIDEO_KEY, defaultVideos);
+    let merchImageData = '';
+    let videoData = '';
+    let videoThumbData = '';
+
+    function $(id) { return document.getElementById(id); }
+    function loadArray(key, fallback) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(saved) && saved.length ? saved : structuredClone(fallback);
+      } catch (_) {
+        return structuredClone(fallback);
+      }
+    }
+    function saveArray(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    }
+    function slug(text) {
+      return String(text || 'item').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `item-${Date.now()}`;
+    }
+    function parseProps(text) {
+      return String(text || '').split('\n').reduce((acc, line) => {
+        const [key, ...rest] = line.split(':');
+        if (key && rest.length) acc[key.trim()] = rest.join(':').trim();
+        return acc;
+      }, {});
+    }
+    function propsToText(props) {
+      return Object.entries(props || {}).map(([key, value]) => `${key}: ${value}`).join('\n');
+    }
+    function readFile(input) {
+      return new Promise(resolve => {
+        const file = input.files && input.files[0];
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+    function setStatus(el, message, tone = '') {
+      el.className = `status ${tone}`;
+      el.textContent = message;
+    }
+    function money(value) {
+      return `$${Number(value || 0).toFixed(0)}`;
+    }
+    function checkAuth() {
+      document.body.classList.toggle('is-auth', sessionStorage.getItem(AUTH_KEY) === 'true');
+    }
+
+    $('loginForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const ok = $('loginUser').value.trim() === 'admin' && $('loginPass').value === 'admin';
+      if (!ok) {
+        setStatus($('loginStatus'), 'Credenciales incorrectas.', 'bad');
+        return;
+      }
+      sessionStorage.setItem(AUTH_KEY, 'true');
+      checkAuth();
+      renderAll();
+    });
+    $('logout').addEventListener('click', () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      checkAuth();
+    });
+
+    document.querySelector('.tabs').addEventListener('click', event => {
+      const tab = event.target.closest('.tab');
+      if (!tab) return;
+      document.querySelectorAll('.tab').forEach(btn => btn.classList.toggle('is-active', btn === tab));
+      document.querySelectorAll('.view').forEach(view => view.classList.toggle('is-active', view.id === tab.dataset.view));
+    });
+
+    $('merchImageFile').addEventListener('change', async () => {
+      merchImageData = await readFile($('merchImageFile'));
+      setStatus($('merchStatus'), merchImageData ? 'Foto cargada para guardar.' : 'No se pudo leer la foto.', merchImageData ? 'good' : 'bad');
+    });
+    $('merchForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const id = $('merchId').value || slug($('merchName').value);
+      const item = {
+        id,
+        name: $('merchName').value.trim(),
+        type: $('merchType').value.trim() || 'drop',
+        price: Number($('merchPrice').value || 0),
+        stock: Number($('merchStock').value || 0),
+        sizes: $('merchSizes').value.split(',').map(value => value.trim()).filter(Boolean),
+        desc: $('merchDesc').value.trim(),
+        props: parseProps($('merchProps').value),
+        image: merchImageData || $('merchImageUrl').value.trim()
+      };
+      if (!item.name || !item.desc) {
+        setStatus($('merchStatus'), 'Nombre y descripción son obligatorios.', 'bad');
+        return;
+      }
+      merch = merch.filter(product => product.id !== id);
+      merch.unshift(item);
+      try {
+        saveArray(MERCH_KEY, merch);
+        resetMerchForm();
+        renderAll();
+        setStatus($('merchStatus'), 'Merch guardado y publicado.', 'good');
+      } catch (_) {
+        setStatus($('merchStatus'), 'No se pudo guardar. La foto puede ser demasiado pesada para este prototipo local.', 'bad');
+      }
+    });
+    $('resetMerch').addEventListener('click', resetMerchForm);
+    $('restoreMerch').addEventListener('click', () => {
+      merch = structuredClone(defaultMerch);
+      saveArray(MERCH_KEY, merch);
+      resetMerchForm();
+      renderAll();
+    });
+
+    function resetMerchForm() {
+      $('merchForm').reset();
+      $('merchId').value = '';
+      $('merchFormTitle').textContent = 'Add item';
+      merchImageData = '';
+    }
+    function editMerch(id) {
+      const product = merch.find(item => item.id === id);
+      if (!product) return;
+      $('merchId').value = product.id;
+      $('merchName').value = product.name || '';
+      $('merchType').value = product.type || '';
+      $('merchPrice').value = product.price || 0;
+      $('merchStock').value = product.stock || 0;
+      $('merchSizes').value = (product.sizes || []).join(', ');
+      $('merchDesc').value = product.desc || '';
+      $('merchProps').value = propsToText(product.props);
+      $('merchImageUrl').value = product.image || '';
+      $('merchFormTitle').textContent = 'Edit item';
+      merchImageData = '';
+      setStatus($('merchStatus'), `Editing ${product.name}.`);
+    }
+    function deleteMerch(id) {
+      merch = merch.filter(item => item.id !== id);
+      saveArray(MERCH_KEY, merch);
+      renderAll();
+    }
+    function renderMerch() {
+      $('merchList').innerHTML = merch.map(product => {
+        const src = product.image || 'mpji1d93-Toxica-Logo-2.png';
+        const logoClass = product.image ? '' : ' class="logo"';
+        return `
+          <article class="row-card">
+            <span class="media"><img${logoClass} src="${src}" alt="${product.name}" /></span>
+            <span>
+              <span class="chip">${product.type || 'drop'}</span>
+              <h3>${product.name}</h3>
+              <p class="small-note">${money(product.price)} / ${Number(product.stock || 0)} units / ${(product.sizes || ['OS']).join(', ')}</p>
+            </span>
+            <span class="actions">
+              <button class="btn secondary" data-edit-merch="${product.id}" type="button">Editar</button>
+              <button class="btn danger" data-delete-merch="${product.id}" type="button">Borrar</button>
+            </span>
+          </article>
+        `;
+      }).join('');
+    }
+    $('merchList').addEventListener('click', event => {
+      const edit = event.target.closest('[data-edit-merch]');
+      const remove = event.target.closest('[data-delete-merch]');
+      if (edit) editMerch(edit.dataset.editMerch);
+      if (remove) deleteMerch(remove.dataset.deleteMerch);
+    });
+
+    $('videoFile').addEventListener('change', async () => {
+      videoData = await readFile($('videoFile'));
+      updateVideoPreview(videoData || $('videoUrl').value, $('videoThumbUrl').value || videoThumbData);
+      setStatus($('videoStatus'), videoData ? 'Video cargado para guardar.' : 'No se pudo leer el video.', videoData ? 'good' : 'bad');
+    });
+    $('videoThumbFile').addEventListener('change', async () => {
+      videoThumbData = await readFile($('videoThumbFile'));
+      updateVideoPreview(videoData || $('videoUrl').value, videoThumbData || $('videoThumbUrl').value);
+      setStatus($('videoStatus'), videoThumbData ? 'Thumbnail cargado para guardar.' : 'No se pudo leer el thumbnail.', videoThumbData ? 'good' : 'bad');
+    });
+    $('videoUrl').addEventListener('input', () => updateVideoPreview(videoData || $('videoUrl').value, videoThumbData || $('videoThumbUrl').value));
+    $('videoThumbUrl').addEventListener('input', () => updateVideoPreview(videoData || $('videoUrl').value, videoThumbData || $('videoThumbUrl').value));
+    $('videoForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const id = $('videoId').value || slug($('videoTitle').value);
+      const placement = $('videoPlacement').value;
+      const video = {
+        id,
+        title: $('videoTitle').value.trim(),
+        placement,
+        description: $('videoDesc').value.trim(),
+        src: videoData || $('videoUrl').value.trim(),
+        thumbnail: videoThumbData || $('videoThumbUrl').value.trim()
+      };
+      if (!video.title) {
+        setStatus($('videoStatus'), 'El título es obligatorio.', 'bad');
+        return;
+      }
+      videos = videos.filter(item => item.id !== id);
+      if (placement === 'main') videos = videos.map(item => ({ ...item, placement: 'carousel' }));
+      videos.unshift(video);
+      if (!videos.some(item => item.placement === 'main')) videos[0].placement = 'main';
+      try {
+        saveArray(VIDEO_KEY, videos);
+        resetVideoForm();
+        renderAll();
+        setStatus($('videoStatus'), 'Video guardado y publicado.', 'good');
+      } catch (_) {
+        setStatus($('videoStatus'), 'No se pudo guardar. Usa una URL o un archivo de video más liviano.', 'bad');
+      }
+    });
+    $('resetVideo').addEventListener('click', resetVideoForm);
+    $('restoreVideos').addEventListener('click', () => {
+      videos = structuredClone(defaultVideos);
+      saveArray(VIDEO_KEY, videos);
+      resetVideoForm();
+      renderAll();
+    });
+
+    function resetVideoForm() {
+      $('videoForm').reset();
+      $('videoId').value = '';
+      $('videoFormTitle').textContent = 'Add video';
+      videoData = '';
+      videoThumbData = '';
+      updateVideoPreview('', '');
+    }
+    function updateVideoPreview(src, thumb) {
+      if (src) {
+        $('videoPreview').innerHTML = `<video src="${src}" controls poster="${thumb || ''}"></video>`;
+      } else if (thumb) {
+        $('videoPreview').innerHTML = `<img src="${thumb}" alt="" />`;
+      } else {
+        $('videoPreview').innerHTML = '<img class="logo" src="mpji1d93-Toxica-Logo-2.png" alt="" />';
+      }
+    }
+    function editVideo(id) {
+      const video = videos.find(item => item.id === id);
+      if (!video) return;
+      $('videoId').value = video.id;
+      $('videoTitle').value = video.title || '';
+      $('videoPlacement').value = video.placement || 'carousel';
+      $('videoDesc').value = video.description || '';
+      $('videoUrl').value = video.src || '';
+      $('videoThumbUrl').value = video.thumbnail || '';
+      $('videoFormTitle').textContent = 'Edit video';
+      videoData = '';
+      videoThumbData = '';
+      updateVideoPreview(video.src, video.thumbnail);
+      setStatus($('videoStatus'), `Editing ${video.title}.`);
+    }
+    function deleteVideo(id) {
+      videos = videos.filter(video => video.id !== id);
+      if (videos.length && !videos.some(video => video.placement === 'main')) videos[0].placement = 'main';
+      saveArray(VIDEO_KEY, videos);
+      renderAll();
+    }
+    function makeMain(id) {
+      videos = videos.map(video => ({ ...video, placement: video.id === id ? 'main' : 'carousel' }));
+      saveArray(VIDEO_KEY, videos);
+      renderAll();
+    }
+    function renderVideos() {
+      $('videoList').innerHTML = videos.map(video => `
+        <article class="row-card">
+          <span class="media"><img${video.thumbnail ? '' : ' class="logo"'} src="${video.thumbnail || 'mpji1d93-Toxica-Logo-2.png'}" alt="${video.title}" /></span>
+          <span>
+            <span class="chip ${video.placement === 'main' ? 'live' : ''}">${video.placement === 'main' ? 'Principal' : 'Carrusel'}</span>
+            <h3>${video.title}</h3>
+            <p class="small-note">${video.description || 'Video asset.'}</p>
+          </span>
+          <span class="actions">
+            <button class="btn secondary" data-main-video="${video.id}" type="button">Principal</button>
+            <button class="btn secondary" data-edit-video="${video.id}" type="button">Editar</button>
+            <button class="btn danger" data-delete-video="${video.id}" type="button">Borrar</button>
+          </span>
+        </article>
+      `).join('');
+    }
+    $('videoList').addEventListener('click', event => {
+      const main = event.target.closest('[data-main-video]');
+      const edit = event.target.closest('[data-edit-video]');
+      const remove = event.target.closest('[data-delete-video]');
+      if (main) makeMain(main.dataset.mainVideo);
+      if (edit) editVideo(edit.dataset.editVideo);
+      if (remove) deleteVideo(remove.dataset.deleteVideo);
+    });
+
+    function renderMetrics() {
+      $('metricProducts').textContent = merch.length;
+      $('metricStock').textContent = merch.reduce((sum, item) => sum + Number(item.stock || 0), 0);
+      $('metricVideos').textContent = videos.length;
+      $('metricMain').textContent = videos.some(video => video.placement === 'main') ? '1' : '0';
+    }
+    function renderAll() {
+      renderMetrics();
+      renderMerch();
+      renderVideos();
+    }
+
+    checkAuth();
+    renderAll();
+  </script>
+</body>
+</html>

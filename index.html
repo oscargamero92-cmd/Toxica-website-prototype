@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="refresh" content="0; url=landing.html" />
+  <title>Tóxica</title>
+  <style>
+    :root {
+      --bg: oklch(6% 0 0);
+      --fg: oklch(98% 0 0);
+      --accent: oklch(82% 0.24 142);
+      --font-display: Impact, Haettenschweiler, 'Arial Black', sans-serif;
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+    a { color: var(--accent); }
+    img { width: min(320px, 70vw); display: block; margin: 0 auto 18px; }
+    p { margin: 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="mpji1d8y-Toxica-Full-Logo-Black.png" alt="Tóxica" />
+    <p>Abriendo <a href="landing.html">landing.html</a></p>
+  </main>
+  <script>location.replace('landing.html');</script>
+</body>
+</html>

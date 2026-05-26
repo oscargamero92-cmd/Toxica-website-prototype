@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "Tóxica Site Map",
+  "entry": "toxica-site-map.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-05-24T08:25:19.554Z",
+  "updatedAt": "2026-05-24T08:25:19.557Z",
+  "metadata": {
+    "identifier": "toxica-site-map",
+    "artifactType": "text/html",
+    "inferred": false
+  }
+}

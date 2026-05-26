@@ -1,0 +1,26 @@
+{
+  "kind": "critique-panel",
+  "score": 4,
+  "axes": {
+    "clarity": {
+      "score": 4,
+      "notes": "The public site now opens directly to the landing, with merch/contact as real navigation and admin kept off the public header."
+    },
+    "hierarchy": {
+      "score": 4,
+      "notes": "Hero and section headlines use safer line-height and smaller max sizes, reducing overlap while keeping the heavy Tóxica posture."
+    },
+    "typography": {
+      "score": 4,
+      "notes": "Condensed uppercase display type remains aligned to the logo, with improved line spacing on public pages and admin panels."
+    },
+    "motion": {
+      "score": 4,
+      "notes": "Motion is limited to the hero dial and playable video surfaces; upload behavior now lives only in admin."
+    },
+    "brand": {
+      "score": 4,
+      "notes": "Monochrome club canvas, distressed logo assets, and one acid action accent remain consistent across public and admin screens."
+    }
+  }
+}
